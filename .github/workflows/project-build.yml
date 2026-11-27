@@ -64,13 +64,6 @@ jobs:
           name: ${{ github.event.repository.name }}
           path: src/bin/${{ env.BUILD }}/
 
-      - name: Push NuGet
-        if: github.event_name != 'pull_request'
-        uses: OxideMod/Actions/.github/actions/nuget-upload@main
-        with:
-          nuget-url: ${{ vars.NUGET_SOURCE_URL }}
-          nuget-api-key: ${{ secrets.NUGET_API_KEY }}
-
       - name: Push Sleet feed
         if: github.event_name != 'pull_request'
         uses: OxideMod/Actions/.github/actions/sleet-upload@main
@@ -79,6 +72,14 @@ jobs:
           r2-secret: ${{ secrets.CLOUDFLARE_R2_FEED_SECRET }}
           r2-endpoint: ${{ secrets.CLOUDFLARE_R2_FEED_ENDPOINT }}
           feed-url: ${{ vars.CLOUDFLARE_R2_FEED_URL }}
+
+      - name: Push NuGet
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: OxideMod/Actions/.github/actions/nuget-upload@main
+        with:
+          nuget-url: ${{ vars.NUGET_SOURCE_URL }}
+          nuget-api-key: ${{ secrets.NUGET_API_KEY }}
 
   notification:
     name: Notify Discord
