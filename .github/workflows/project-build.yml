@@ -23,6 +23,12 @@ on:
         required: true
       NUGET_API_KEY:
         required: true
+      CLOUDFLARE_R2_FEED_KEY:
+        required: false
+      CLOUDFLARE_R2_FEED_SECRET:
+        required: false
+      CLOUDFLARE_R2_FEED_ENDPOINT:
+        required: false
 
 env:
   BUILD: ${{ github.ref_name == 'master' && 'Release' || 'Debug' }}
@@ -64,6 +70,15 @@ jobs:
         with:
           nuget-url: ${{ vars.NUGET_SOURCE_URL }}
           nuget-api-key: ${{ secrets.NUGET_API_KEY }}
+
+      - name: Push Sleet feed
+        if: github.event_name != 'pull_request'
+        uses: OxideMod/Actions/.github/actions/sleet-upload@main
+        with:
+          r2-key: ${{ secrets.CLOUDFLARE_R2_FEED_KEY }}
+          r2-secret: ${{ secrets.CLOUDFLARE_R2_FEED_SECRET }}
+          r2-endpoint: ${{ secrets.CLOUDFLARE_R2_FEED_ENDPOINT }}
+          feed-url: ${{ vars.CLOUDFLARE_R2_FEED_URL }}
 
   notification:
     name: Notify Discord

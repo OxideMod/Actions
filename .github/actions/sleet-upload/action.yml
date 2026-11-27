@@ -1,0 +1,48 @@
+name: "Find and Upload NuGet Packages to Sleet"
+description: "Find and upload NuGet packages to the Sleet feed"
+
+inputs:
+  r2-key:
+    description: "R2 access key"
+    required: true
+  r2-secret:
+    description: "R2 secret key"
+    required: true
+  r2-endpoint:
+    description: "R2 endpoint URL"
+    required: true
+  feed-url:
+    description: "URL of the feed"
+    required: true
+  feed-subpath:
+    description: "Path of the feed in the bucket"
+    required: false
+    default: stable
+
+runs:
+  using: composite
+  steps:
+    - name: Find and Push NuGet Packages
+      shell: pwsh
+      env:
+        SLEET_FEED_TYPE: s3
+        SLEET_FEED_PROVIDER: r2
+        SLEET_FEED_BUCKETNAME: oxide-feed
+        SLEET_FEED_FEEDSUBPATH: ${{ inputs.feed-subpath }}
+        SLEET_FEED_SERVICEURL: ${{ inputs.r2-endpoint }}
+        SLEET_FEED_PATH: ${{ inputs.feed-url }}
+        SLEET_FEED_BASEURI: ${{ inputs.feed-url }}
+        SLEET_FEED_ACCESSKEYID: ${{ inputs.r2-key }}
+        SLEET_FEED_SECRETACCESSKEY: ${{ inputs.r2-secret }}
+        SLEET_FEED_IMMUTABLECACHECONTROL: "public, max-age=31536000, immutable"
+        SLEET_FEED_MUTABLECACHECONTROL: "no-cache"
+      run: |
+        if (-not $env:SLEET_FEED_ACCESSKEYID -or -not $env:SLEET_FEED_PATH) {
+          echo "Sleet feed is not configured for this run, skipping"
+          exit 0
+        }
+        dotnet tool update --global Sleet --version 7.2.0
+        Get-ChildItem "src\bin\${{env.BUILD}}" -Recurse *.nupkg | ForEach-Object {
+          echo "Found NuGet package: $($_.FullName)"
+          sleet push $_.FullName --skip-existing
+        }
