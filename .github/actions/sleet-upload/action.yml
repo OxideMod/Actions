@@ -26,14 +26,13 @@ runs:
       shell: pwsh
       env:
         SLEET_FEED_TYPE: s3
-        SLEET_FEED_PROVIDER: r2
         SLEET_FEED_BUCKETNAME: oxide-feed
         SLEET_FEED_FEEDSUBPATH: ${{ inputs.feed-subpath }}
         SLEET_FEED_SERVICEURL: ${{ inputs.r2-endpoint }}
         SLEET_FEED_PATH: ${{ inputs.feed-url }}
-        SLEET_FEED_BASEURI: ${{ inputs.feed-url }}
         SLEET_FEED_ACCESSKEYID: ${{ inputs.r2-key }}
         SLEET_FEED_SECRETACCESSKEY: ${{ inputs.r2-secret }}
+        SLEET_FEED_DISABLEPAYLOADSIGNING: "true"
         SLEET_FEED_IMMUTABLECACHECONTROL: "public, max-age=31536000, immutable"
         SLEET_FEED_MUTABLECACHECONTROL: "no-cache"
       run: |
