@@ -2,6 +2,10 @@ name: Publish to Cloudflare R2
 on:
   workflow_call:
     inputs:
+      subfolder:
+        description: "Folder inside artifacts/<repository>/<branch>/ to upload to"
+        required: false
+        type: string
       generate-filehash:
         required: false
         type: boolean
@@ -50,7 +54,7 @@ jobs:
         run: aws --version
       - name: Upload Files
         run: |
-          aws s3 sync artifacts s3://oxide-downloads/artifacts/${{ github.event.repository.name }}/${{ github.ref_name }} --endpoint-url ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
+          aws s3 sync artifacts s3://oxide-downloads/artifacts/${{ github.event.repository.name }}/${{ github.ref_name }}${{ inputs.subfolder && format('/{0}', inputs.subfolder) || '' }} --endpoint-url ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET }}
@@ -59,7 +63,7 @@ jobs:
         shell: pwsh
         run: |
           $baseUrl = "${{ inputs.CLOUDFLARE_R2_PUBLIC_URL_BASE }}"
-          $prefix = "artifacts/${{ github.event.repository.name }}/${{ github.ref_name }}"
+          $prefix = "artifacts/${{ github.event.repository.name }}/${{ github.ref_name }}${{ inputs.subfolder && format('/{0}', inputs.subfolder) || '' }}"
           $files = Get-ChildItem -Recurse -File artifacts | ForEach-Object { "$baseUrl/$prefix/$( $_.FullName.Substring((Resolve-Path artifacts).Path.Length + 1).Replace('\\','/') )" }
           $json = @{ files = $files } | ConvertTo-Json -Compress
           curl -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" `
