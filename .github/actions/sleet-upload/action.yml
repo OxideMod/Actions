@@ -41,7 +41,7 @@ runs:
           exit 0
         }
         dotnet tool update --global Sleet --version 7.2.0
-        Get-ChildItem "src\bin\${{env.BUILD}}" -Recurse *.nupkg | ForEach-Object {
+        Get-ChildItem -Recurse -Filter *.nupkg | Where-Object { $_.FullName -like "*\bin\${{env.BUILD}}\*" } | ForEach-Object {
           echo "Found NuGet package: $($_.FullName)"
           sleet push $_.FullName --skip-existing
         }
